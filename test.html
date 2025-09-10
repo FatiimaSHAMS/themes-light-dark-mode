@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Theme Generator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            /* Base variables */
+            --transition: all 0.3s ease;
+            --border-radius: 12px;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.08);
+            --font-primary: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            font-family: var(--font-primary);
+            background-color: #f8fafc;
+            color: #1f2937;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            transition: var(--transition);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #6366f1, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #6b7280;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .theme-selector {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .theme-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--card-shadow);
+            transition: var(--transition);
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+
+        .theme-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .theme-card.selected {
+            border-color: #6366f1;
+        }
+
+        .theme-header {
+            padding: 1.5rem;
+            color: white;
+            position: relative;
+        }
+
+        .theme-header h3 {
+            margin: 0 0 0.5rem;
+            font-size: 1.4rem;
+        }
+
+        .theme-header p {
+            margin: 0;
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        .theme-colors {
+            display: flex;
+            height: 40px;
+        }
+
+        .color {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+        }
+
+        .color:hover::after {
+            content: attr(data-color);
+            position: absolute;
+            bottom: -25px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            z-index: 10;
+        }
+
+        .theme-content {
+            padding: 1.5rem;
+        }
+
+        .preview-area {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            margin-bottom: 3rem;
+        }
+
+        .preview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .theme-toggle {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 30px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 22px;
+            width: 22px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #3b82f6;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(30px);
+        }
+
+        .preview-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .preview-card {
+            padding: 1.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--card-shadow);
+        }
+
+        .preview-card h3 {
+            margin-top: 0;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 0.6rem 1.2rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition);
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: var(--on-primary);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            border: 2px solid var(--primary-color);
+            color: var(--primary-color);
+        }
+
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .color-item {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            color: white;
+            font-weight: 600;
+        }
+
+        .color-item.light-text {
+            color: #1f2937;
+        }
+
+        .illustration-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 2rem 0;
+            min-height: 300px;
+        }
+
+        .illustration {
+            width: 100%;
+            max-width: 400px;
+            height: auto;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+            color: #6b7280;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        @media (max-width: 768px) {
+            .theme-selector {
+                grid-template-columns: 1fr;
+            }
+            
+            .preview-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Theme Variables */
+        .theme-preview {
+            /* Default to Original Theme */
+            --primary-color: rgb(255, 92, 92);
+            --primary-variant: #ff2d2d;
+            --secondary-color: #1b9999;
+            --on-primary: rgb(250, 250, 250);
+            --on-background: rgb(66, 66, 66);
+            --on-background-alt: rgba(66, 66, 66, 0.7);
+            --background: rgb(255, 255, 255);
+            --surface: #f8fafc;
+            --box-shadow: 0 5px 20px 1px rgba(0, 0, 0, 0.1);
+            --border-color: #e5e7eb;
+        }
+
+        .theme-preview.dark-mode {
+            --primary-color: rgb(150, 65, 255);
+            --primary-variant: #6c63ff;
+            --secondary-color: #03dac5;
+            --on-primary: #000;
+            --on-background: rgba(255, 255, 255, 0.9);
+            --on-background-alt: rgba(255, 255, 255, 0.7);
+            --background: #121212;
+            --surface: #1e1e1e;
+            --box-shadow: 0 5px 20px 1px rgba(0, 0, 0, 0.6);
+            --border-color: #333;
+        }
+
+        .theme-preview {
+            background-color: var(--background);
+            color: var(--on-background);
+            transition: var(--transition);
+        }
+
+        .preview-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Color Theme Generator</h1>
+            <p class="subtitle">Preview and customize different color themes for your website. Select a theme below to see it in action, then toggle between light and dark modes.</p>
+        </header>
+
+        <div class="theme-selector">
+            <div class="theme-card" data-theme="original">
+                <div class="theme-header" style="background: linear-gradient(135deg, rgb(255, 92, 92), #ff2d2d);">
+                    <h3>Original Theme</h3>
+                    <p>Red & Teal Combination</p>
+                </div>
+                <div class="theme-colors">
+                    <div class="color" style="background-color: rgb(255, 92, 92);" data-color="rgb(255, 92, 92)"></div>
+                    <div class="color" style="background-color: #ff2d2d;" data-color="#ff2d2d"></div>
+                    <div class="color" style="background-color: #1b9999;" data-color="#1b9999"></div>
+                    <div class="color" style="background-color: rgb(66, 66, 66);" data-color="rgb(66, 66, 66)"></div>
+                    <div class="color" style="background-color: rgb(255, 255, 255);" data-color="rgb(255, 255, 255)"></div>
+                </div>
+                <div class="theme-content">
+                    <p>Your original color scheme with vibrant red and calming teal.</p>
+                </div>
+            </div>
+
+            <div class="theme-card" data-theme="blue">
+                <div class="theme-header" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">
+                    <h3>Modern Blue</h3>
+                    <p>Professional & Trustworthy</p>
+                </div>
+                <div class="theme-colors">
+                    <div class="color" style="background-color: #3b82f6;" data-color="#3b82f6"></div>
+                    <div class="color" style="background-color: #2563eb;" data-color="#2563eb"></div>
+                    <div class="color" style="background-color: #10b981;" data-color="#10b981"></div>
+                    <div class="color" style="background-color: #1f2937;" data-color="#1f2937"></div>
+                    <div class="color" style="background-color: #f9fafb;" data-color="#f9fafb"></div>
+                </div>
+                <div class="theme-content">
+                    <p>The most popular choice for modern websites. Blue conveys trust and professionalism.</p>
+                </div>
+            </div>
+
+            <div class="theme-card" data-theme="green">
+                <div class="theme-header" style="background: linear-gradient(135deg, #059669, #047857);">
+                    <h3>Earthy Green</h3>
+                    <p>Natural & Balanced</p>
+                </div>
+                <div class="theme-colors">
+                    <div class="color" style="background-color: #059669;" data-color="#059669"></div>
+                    <div class="color" style="background-color: #047857;" data-color="#047857"></div>
+                    <div class="color" style="background-color: #0d9488;" data-color="#0d9488"></div>
+                    <div class="color" style="background-color: #1c1917;" data-color="#1c1917"></div>
+                    <div class="color" style="background-color: #fafaf9;" data-color="#fafaf9"></div>
+                </div>
+                <div class="theme-content">
+                    <p>Green represents growth, health, and environment. Perfect for organic or wellness brands.</p>
+                </div>
+            </div>
+
+            <div class="theme-card" data-theme="coral">
+                <div class="theme-header" style="background: linear-gradient(135deg, #f97316, #ea580c);">
+                    <h3>Warm Coral</h3>
+                    <p>Energetic & Friendly</p>
+                </div>
+                <div class="theme-colors">
+                    <div class="color" style="background-color: #f97316;" data-color="#f97316"></div>
+                    <div class="color" style="background-color: #ea580c;" data-color="#ea580c"></div>
+                    <div class="color" style="background-color: #f59e0b;" data-color="#f59e0b"></div>
+                    <div class="color" style="background-color: #292524;" data-color="#292524"></div>
+                    <div class="color" style="background-color: #fafaf9;" data-color="#fafaf9"></div>
+                </div>
+                <div class="theme-content">
+                    <p>Orange tones create energy and enthusiasm. Great for brands that want to stand out.</p>
+                </div>
+            </div>
+
+            <div class="theme-card" data-theme="purple">
+                <div class="theme-header" style="background: linear-gradient(135deg, #7c3aed, #6d28d9);">
+                    <h3>Sophisticated Purple</h3>
+                    <p>Creative & Luxurious</p>
+                </div>
+                <div class="theme-colors">
+                    <div class="color" style="background-color: #7c3aed;" data-color="#7c3aed"></div>
+                    <div class="color" style="background-color: #6d28d9;" data-color="#6d28d9"></div>
+                    <div class="color" style="background-color: #a855f7;" data-color="#a855f7"></div>
+                    <div class="color" style="background-color: #1e1b4b;" data-color="#1e1b4b"></div>
+                    <div class="color" style="background-color: #faf5ff;" data-color="#faf5ff"></div>
+                </div>
+                <div class="theme-content">
+                    <p>Purple is associated with creativity and luxury. Ideal for innovative or premium brands.</p>
+                </div>
+            </div>
+
+            <div class="theme-card" data-theme="gray">
+                <div class="theme-header" style="background: linear-gradient(135deg, #475569, #334155);">
+                    <h3>Minimalist Gray</h3>
+                    <p>Professional & Clean</p>
+                </div>
+                <div class="theme-colors">
+                    <div class="color" style="background-color: #475569;" data-color="#475569"></div>
+                    <div class="color" style="background-color: #334155;" data-color="#334155"></div>
+                    <div class="color" style="background-color: #64748b;" data-color="#64748b"></div>
+                    <div class="color" style="background-color: #1e293b;" data-color="#1e293b"></div>
+                    <div class="color" style="background-color: #ffffff;" data-color="#ffffff"></div>
+                </div>
+                <div class="theme-content">
+                    <p>Gray tones create a professional, minimalist aesthetic. Perfect for corporate sites.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="preview-area theme-preview">
+            <div class="preview-header">
+                <h2>Theme Preview</h2>
+                <div class="theme-toggle">
+                    <span>Light</span>
+                    <label class="switch">
+                        <input type="checkbox" id="mode-toggle">
+                        <span class="slider"></span>
+                    </label>
+                    <span>Dark</span>
+                </div>
+            </div>
+
+            <div class="illustration-container">
+                <svg id="illustration" class="illustration" viewBox="0 0 888 594.64886"></svg>
+            </div>
+
+            <div class="preview-content">
+                <div class="preview-card">
+                    <h3>Heading Example</h3>
+                    <p>This is what body text looks like in your selected theme. Notice how the contrast ensures readability while maintaining visual comfort.</p>
+                    <p>Secondary text with slightly less contrast for supporting content that shouldn't compete with primary information.</p>
+                    
+                    <div class="btn btn-primary">Primary Button</div>
+                    <div class="btn btn-secondary">Secondary Button</div>
+                </div>
+
+                <div class="preview-card">
+                    <h3>Color Variables</h3>
+                    <div class="color-grid">
+                        <div class="color-item" style="background-color: var(--primary-color);">
+                            Primary Color
+                        </div>
+                        <div class="color-item" style="background-color: var(--primary-variant);">
+                            Primary Variant
+                        </div>
+                        <div class="color-item" style="background-color: var(--secondary-color);">
+                            Secondary Color
+                        </div>
+                        <div class="color-item" style="background-color: var(--on-background); color: var(--background);">
+                            On Background
+                        </div>
+                        <div class="color-item" style="background-color: var(--background);" class="light-text">
+                            Background
+                        </div>
+                        <div class="color-item" style="background-color: var(--surface);" class="light-text">
+                            Surface
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>© 2023 Color Theme Generator | Select and preview different color themes for your website</p>
+        </footer>
+    </div>
+
+    <script>
+        // Theme selection
+        const themeCards = document.querySelectorAll('.theme-card');
+        const previewArea = document.querySelector('.theme-preview');
+        const illustration = document.getElementById('illustration');
+        
+        // Theme configurations
+        const themes = {
+            original: {
+                light: {
+                    '--primary-color': 'rgb(255, 92, 92)',
+                    '--primary-variant': '#ff2d2d',
+                    '--secondary-color': '#1b9999',
+                    '--on-primary': 'rgb(250, 250, 250)',
+                    '--on-background': 'rgb(66, 66, 66)',
+                    '--on-background-alt': 'rgba(66, 66, 66, 0.7)',
+                    '--background': 'rgb(255, 255, 255)',
+                    '--surface': '#f8fafc',
+                    '--box-shadow': '0 5px 20px 1px rgba(0, 0, 0, 0.1)',
+                    '--border-color': '#e5e7eb',
+                    'illustration': 'undraw_conceptual_idea_light.svg'
+                },
+                dark: {
+                    '--primary-color': 'rgb(150, 65, 255)',
+                    '--primary-variant': '#6c63ff',
+                    '--secondary-color': '#03dac5',
+                    '--on-primary': '#000',
+                    '--on-background': 'rgba(255, 255, 255, 0.9)',
+                    '--on-background-alt': 'rgba(255, 255, 255, 0.7)',
+                    '--background': '#121212',
+                    '--surface': '#1e1e1e',
+                    '--box-shadow': '0 5px 20px 1px rgba(0, 0, 0, 0.6)',
+                    '--border-color': '#333',
+                    'illustration': 'undraw_conceptual_idea_dark.svg'
+                }
+            },
+            blue: {
+                light: {
+                    '--primary-color': '#3b82f6',
+                    '--primary-variant': '#2563eb',
+                    '--secondary-color': '#10b981',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#1f2937',
+                    '--on-background-alt': '#6b7280',
+                    '--background': '#f9fafb',
+                    '--surface': '#ffffff',
+                    '--box-shadow': '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                    '--border-color': '#e5e7eb',
+                    'illustration': 'undraw_feeling_proud_light.svg'
+                },
+                dark: {
+                    '--primary-color': '#60a5fa',
+                    '--primary-variant': '#3b82f6',
+                    '--secondary-color': '#34d399',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#f3f4f6',
+                    '--on-background-alt': '#d1d5db',
+                    '--background': '#111827',
+                    '--surface': '#1f2937',
+                    '--box-shadow': '0 4px 6px -1px rgba(0, 0, 0, 0.4)',
+                    '--border-color': '#374151',
+                    'illustration': 'undraw_feeling_proud_dark.svg'
+                }
+            },
+            green: {
+                light: {
+                    '--primary-color': '#059669',
+                    '--primary-variant': '#047857',
+                    '--secondary-color': '#0d9488',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#1c1917',
+                    '--on-background-alt': '#57534e',
+                    '--background': '#fafaf9',
+                    '--surface': '#ffffff',
+                    '--box-shadow': '0 4px 6px -1px rgba(5, 150, 105, 0.1)',
+                    '--border-color': '#e7e5e4',
+                    'illustration': 'undraw_proud_coder_light.svg'
+                },
+                dark: {
+                    '--primary-color': '#10b981',
+                    '--primary-variant': '#34d399',
+                    '--secondary-color': '#14b8a6',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#e7e5e4',
+                    '--on-background-alt': '#a8a29e',
+                    '--background': '#1c1917',
+                    '--surface': '#292524',
+                    '--box-shadow': '0 4px 6px -1px rgba(16, 185, 129, 0.2)',
+                    '--border-color': '#57534e',
+                    'illustration': 'undraw_proud_coder_dark.svg'
+                }
+            },
+            coral: {
+                light: {
+                    '--primary-color': '#f97316',
+                    '--primary-variant': '#ea580c',
+                    '--secondary-color': '#f59e0b',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#292524',
+                    '--on-background-alt': '#78716c',
+                    '--background': '#fafaf9',
+                    '--surface': '#ffffff',
+                    '--box-shadow': '0 4px 6px -1px rgba(249, 115, 22, 0.1)',
+                    '--border-color': '#e7e5e4',
+                    'illustration': 'undraw_conceptual_idea_light.svg'
+                },
+                dark: {
+                    '--primary-color': '#fb923c',
+                    '--primary-variant': '#fdba74',
+                    '--secondary-color': '#fbbf24',
+                    '--on-primary': '#1c1917',
+                    '--on-background': '#fafaf9',
+                    '--on-background-alt': '#d6d3d1',
+                    '--background': '#292524',
+                    '--surface': '#44403c',
+                    '--box-shadow': '0 4px 6px -1px rgba(251, 146, 60, 0.2)',
+                    '--border-color': '#78716c',
+                    'illustration': 'undraw_conceptual_idea_dark.svg'
+                }
+            },
+            purple: {
+                light: {
+                    '--primary-color': '#7c3aed',
+                    '--primary-variant': '#6d28d9',
+                    '--secondary-color': '#a855f7',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#1e1b4b',
+                    '--on-background-alt': '#4b5563',
+                    '--background': '#faf5ff',
+                    '--surface': '#ffffff',
+                    '--box-shadow': '0 4px 6px -1px rgba(124, 58, 237, 0.1)',
+                    '--border-color': '#e9d5ff',
+                    'illustration': 'undraw_feeling_proud_light.svg'
+                },
+                dark: {
+                    '--primary-color': '#8b5cf6',
+                    '--primary-variant': '#a78bfa',
+                    '--secondary-color': '#c084fc',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#e9d5ff',
+                    '--on-background-alt': '#c4b5fd',
+                    '--background': '#1e1b4b',
+                    '--surface': '#312e81',
+                    '--box-shadow': '0 4px 6px -1px rgba(139, 92, 246, 0.3)',
+                    '--border-color': '#4b5563',
+                    'illustration': 'undraw_feeling_proud_dark.svg'
+                }
+            },
+            gray: {
+                light: {
+                    '--primary-color': '#475569',
+                    '--primary-variant': '#334155',
+                    '--secondary-color': '#64748b',
+                    '--on-primary': '#ffffff',
+                    '--on-background': '#1e293b',
+                    '--on-background-alt': '#64748b',
+                    '--background': '#ffffff',
+                    '--surface': '#f8fafc',
+                    '--box-shadow': '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
+                    '--border-color': '#e2e8f0',
+                    'illustration': 'undraw_proud_coder_light.svg'
+                },
+                dark: {
+                    '--primary-color': '#94a3b8',
+                    '--primary-variant': '#cbd5e1',
+                    '--secondary-color': '#64748b',
+                    '--on-primary': '#0f172a',
+                    '--on-background': '#f1f5f9',
+                    '--on-background-alt': '#cbd5e1',
+                    '--background': '#0f172a',
+                    '--surface': '#1e293b',
+                    '--box-shadow': '0 4px 6px -1px rgba(148, 163, 184, 0.1)',
+                    '--border-color': '#334155',
+                    'illustration': 'undraw_proud_coder_dark.svg'
+                }
+            }
+        };
+
+        let currentTheme = 'original';
+        let isDarkMode = false;
+
+        // Set up theme card selection
+        themeCards.forEach(card => {
+            card.addEventListener('click', () => {
+                // Remove selected class from all cards
+                themeCards.forEach(c => c.classList.remove('selected'));
+                
+                // Add selected class to clicked card
+                card.classList.add('selected');
+                
+                // Update current theme
+                currentTheme = card.dataset.theme;
+                
+                // Apply the theme
+                applyTheme(currentTheme, isDarkMode);
+            });
+        });
+
+        // Set up mode toggle
+        const modeToggle = document.getElementById('mode-toggle');
+        modeToggle.addEventListener('change', () => {
+            isDarkMode = modeToggle.checked;
+            applyTheme(currentTheme, isDarkMode);
+        });
+
+        // Function to apply a theme
+        function applyTheme(themeName, darkMode) {
+            const mode = darkMode ? 'dark' : 'light';
+            const theme = themes[themeName][mode];
+            
+            // Apply each variable
+            for (const [key, value] of Object.entries(theme)) {
+                if (key !== 'illustration') {
+                    previewArea.style.setProperty(key, value);
+                }
+            }
+            
+            // Update illustration (in a real implementation, you would load the actual SVG)
+            updateIllustration(theme.illustration);
+        }
+
+        // Function to update illustration (placeholder implementation)
+        function updateIllustration(illustrationName) {
+            // In a real implementation, you would fetch and load the actual SVG file
+            // For this demo, we'll just set a placeholder
+            illustration.innerHTML = `
+                <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" 
+                      fill="var(--primary-color)" font-size="24" font-weight="bold">
+                    ${illustrationName}
+                </text>
+                <text x="50%" y="60%" dominant-baseline="middle" text-anchor="middle" 
+                      fill="var(--on-background)" font-size="16">
+                    Illustration would appear here
+                </text>
+            `;
+        }
+
+        // Initialize with the first theme
+        themeCards[0].classList.add('selected');
+        applyTheme('original', false);
+    </script>
+</body>
+</html>
